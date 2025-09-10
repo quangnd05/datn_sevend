@@ -25,23 +25,26 @@ import walletRoutes from "./routes/wallet.js";
 import cookieParser from "cookie-parser";
 import faqRouter from "./routes/FaqRoutes.js";
 
+// ====== MongoDB ======
 console.log("JWT_SECRET:", process.env.JWT_SECRET);
-connectMongoDB(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/datn");
+connectMongoDB(process.env.MONGO_URI); // ❌ bỏ fallback local khi deploy
 
 const app = express();
 const server = http.createServer(app);
 
+// ====== Socket.IO ======
 export const io = new Server(server, {
   cors: {
-    origin: true,
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
     methods: ["GET", "POST"],
+    credentials: true
   },
 });
 
 io.on("connection", (socket) => {
   console.log("Client connected:", socket.id);
   socket.on("disconnect", () => {
-    console.log(" Client disconnected:", socket.id);
+    console.log("Client disconnected:", socket.id);
   });
 });
 
@@ -49,13 +52,15 @@ export const notifyOrderStatus = (orderId, status, userId) => {
   io.emit("orderStatusChanged", { orderId, status, userId });
 };
 
+// ====== Middlewares ======
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: process.env.CLIENT_URL || "http://localhost:5173",
   credentials: true
 }));
 
+// ====== Routes ======
 app.get('/', (req, res) => res.send('Hello from Home'));
 app.use('/cart', cartRoutes);
 app.use('/products', productRouter);
@@ -68,7 +73,7 @@ app.use('/attribute', attributeRouter);
 app.use('/attribute-value', attributeValueRouter);
 app.use('/variant', variantRouter);
 app.use('/users', userRoutes);
-app.use('/voucher',voucherRouter) ; 
+app.use('/voucher', voucherRouter);
 app.use("/voucher-user", voucherUserRouter);
 app.use('/', authRouter);
 app.use('/uploads', express.static(path.join(path.resolve(), 'uploads')));
@@ -76,16 +81,18 @@ app.use('/api/chatbot', chatbotRoute);
 app.use("/api/wallet", walletRoutes);
 app.use('/api/faqs', faqRouter);
 
+// ====== Server ======
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
+  console.log(`✅ Server is running on http://localhost:${PORT}`);
   console.log("=== ENV CHECK ===");
-console.log("EMAIL_USER:", process.env.EMAIL_USER || "❌ Không có giá trị");
-console.log("EMAIL_PASS:", process.env.EMAIL_PASS ? "✅ Có giá trị" : "❌ Không có giá trị");
+  console.log("EMAIL_USER:", process.env.EMAIL_USER || "❌ Không có giá trị");
+  console.log("EMAIL_PASS:", process.env.EMAIL_PASS ? "✅ Có giá trị" : "❌ Không có giá trị");
 });
 
 export const viteNodeApp = app;
 
+// ====== Error Handlers ======
 app.use((req, res, next) => {
   res.status(404).json({ message: "Đường dẫn không tồn tại" });
 });
