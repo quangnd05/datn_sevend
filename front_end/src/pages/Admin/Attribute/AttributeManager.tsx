@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Edit, Trash, Plus, AlertTriangle } from "lucide-react";
-import axios from "axios";
 import { toast } from "sonner";
 import API from "../../../config/axios";
 
