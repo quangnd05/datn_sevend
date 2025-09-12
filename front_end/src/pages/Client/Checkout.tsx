@@ -316,7 +316,7 @@ const Checkout = () => {
       // Các phương thức khác sẽ tạo đơn trước
       const response = await API.post("/orders", orderPayload);
 
-      if (response.status !== 200) {
+      if (response.status < 200 || response.status >= 300) {
         const errorData = response.data;
         console.error("Lỗi từ server khi tạo đơn:", errorData);
         alert(errorData.message || JSON.stringify(errorData) || "Tạo đơn hàng thất bại");
@@ -368,9 +368,9 @@ const Checkout = () => {
         }
         window.location.href = `ordersuccessfully?orderId=${orderId}`;
       }
-    } catch (error) {
-      console.error("Lỗi khi đặt hàng:", error);
-      alert("Có lỗi xảy ra khi đặt hàng.");
+    } catch (error: any) {
+      console.error("Lỗi khi đặt hàng:", error.response?.data || error.message || error);
+      alert(error.response?.data?.message || "Có lỗi xảy ra khi đặt hàng.");
     } finally {
       setIsLoading(false);
     }
