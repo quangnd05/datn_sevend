@@ -192,10 +192,42 @@ const ClientHeader = () => {
                   ref={dropdownRef}
                   className="absolute right-0 mt-2 w-40 bg-white border rounded shadow-lg z-50"
                 >
-                  <Link to="/profile" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">Tài khoản</Link>
-                  <Link to="/wallet" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">Ví của tôi</Link>
-                  <Link to="/orders" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">Đơn hàng</Link>
-                  <Link to="/myvoucher" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">Mã của tôi</Link>
+                  <Link to="/profile" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">
+                    Tài khoản
+                  </Link>
+                  <Link to="/wallet" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">
+                    Ví của tôi
+                  </Link>
+                  <Link to="/orders" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">
+                    Đơn hàng
+                  </Link>
+                  <Link to="/myvoucher" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">
+                    Mã của tôi
+                  </Link>
+
+                  {/* Nếu là admin thì thêm link admin */}
+                  {(() => {
+                    const userData = localStorage.getItem("user");
+                    if (userData) {
+                      try {
+                        const user = JSON.parse(userData);
+                        if (user.role === "admin") {
+                          return (
+                            <Link
+                              to="/admin"
+                              className="flex items-center px-4 py-2 text-sm font-semibold text-purple-700 hover:bg-gray-100"
+                            >
+                              Admin
+                            </Link>
+                          );
+                        }
+                      } catch (error) {
+                        console.error("Lỗi parse user:", error);
+                      }
+                    }
+                    return null;
+                  })()}
+
                   <button
                     onClick={handleLogout}
                     className="flex items-center px-4 py-2 w-full text-sm hover:bg-gray-100"
@@ -204,6 +236,7 @@ const ClientHeader = () => {
                   </button>
                 </div>
               )}
+
             </div>
           ) : (
             <Link to="/login" className="hover:text-gray-600">
