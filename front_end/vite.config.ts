@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/socket.io': {
-        target: 'http://localhost:3000',
+        target: 'https://sevend-8kz7.onrender.com',
         ws: true,
         changeOrigin: true,
       },

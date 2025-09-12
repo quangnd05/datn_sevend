@@ -73,7 +73,7 @@ const AttributeManager = () => {
     if (!confirmed) return;
 
     try {
-      await axios.delete(`http://localhost:3000/attribute/soft/${id}`);
+      await API.delete(`/attribute/soft/${id}`);
       toast.success("Đã chuyển thuộc tính vào thùng rác", { duration: 2000 });
       fetchAttributes();
     } catch (error: unknown) {
