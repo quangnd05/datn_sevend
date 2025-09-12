@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import API from "../../config/axios";
 
 type Product = {
   _id: string;
@@ -24,7 +24,7 @@ const ProductMale = () => {
   useEffect(() => {
     async function fetchProducts() {
       try {
-        const res = await axios.get("http://localhost:3000/products");
+        const res = await API.get("/products");
         const filtered = res.data.data.filter(
           (product: Product) =>
             product.categoryId?.name?.toLowerCase().includes("nam") ||

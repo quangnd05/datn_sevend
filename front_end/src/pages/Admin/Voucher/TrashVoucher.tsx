@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { RotateCw, Trash2, AlertTriangle } from "lucide-react";
-import axios from "axios";
+import API from "../../../config/axios";
 import { toast } from "sonner";
 
 type Voucher = {
@@ -61,7 +61,7 @@ const TrashVoucher = () => {
 
   const fetchTrash = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/voucher/trash");
+      const res = await API.get("/voucher/trash");
       setVouchers(res.data.data);
       setSelectedIds([]);
       toast.success("Tải thùng rác voucher thành công!", { duration: 2000 });
@@ -89,7 +89,7 @@ const TrashVoucher = () => {
     const confirmed = await confirmToast("Bạn có chắc muốn khôi phục voucher này?");
     if (!confirmed) return;
     try {
-      await axios.patch(`http://localhost:3000/voucher/restore/${id}`);
+      await API.patch(`/voucher/restore/${id}`);
       toast.success("Khôi phục voucher thành công!", { duration: 2000 });
       fetchTrash();
     } catch (error: unknown) {
@@ -105,7 +105,7 @@ const TrashVoucher = () => {
     const confirmed = await confirmToast("Bạn có chắc muốn xóa vĩnh viễn voucher này?");
     if (!confirmed) return;
     try {
-      await axios.delete(`http://localhost:3000/voucher/hard/${id}`);
+      await API.delete(`/voucher/hard/${id}`);
       toast.success("Đã xóa vĩnh viễn voucher!", { duration: 2000 });
       fetchTrash();
     } catch (error: unknown) {
@@ -122,7 +122,7 @@ const TrashVoucher = () => {
     const confirmed = await confirmToast(`Bạn có chắc muốn khôi phục ${selectedIds.length} voucher đã chọn?`);
     if (!confirmed) return;
     try {
-      await axios.patch("http://localhost:3000/voucher/restore-many", {
+      await API.patch("/voucher/restore-many", {
         ids: selectedIds,
       });
       toast.success(`Đã khôi phục ${selectedIds.length} voucher thành công!`, { duration: 2000 });
@@ -141,7 +141,7 @@ const TrashVoucher = () => {
     const confirmed = await confirmToast(`Bạn có chắc muốn xóa vĩnh viễn ${selectedIds.length} voucher đã chọn?`);
     if (!confirmed) return;
     try {
-      await axios.delete("http://localhost:3000/voucher/hard-delete-many", {
+      await API.delete("/voucher/hard-delete-many", {
         data: { ids: selectedIds },
       });
       toast.success(`Đã xóa vĩnh viễn ${selectedIds.length} voucher!`, { duration: 2000 });

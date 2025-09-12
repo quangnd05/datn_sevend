@@ -2,8 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import "./ChatbotWidget.css";
 import { MessageOutlined, SendOutlined } from "@ant-design/icons";
 import { marked } from "marked";
-
-
+import API from "../config/axios";
 
 interface ChatMessage {
   role: "user" | "bot";
@@ -38,18 +37,21 @@ export default function ChatbotWidget() {
     try {
       const history = [...chat, { role: "user", text: currentMessage }];
       const user = JSON.parse(localStorage.getItem("user") || "null");
-      const userId = user?._id
-      const res = await fetch("http://localhost:3000/api/chatbot", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: currentMessage, history, userId }),
+      const userId = user?._id;
+
+      const res = await API.post("/api/chatbot", {
+        message: currentMessage,
+        history,
+        userId
+      }, {
+        responseType: "stream" // Đảm bảo xử lý stream
       });
 
-      if (!res.ok || !res.body) {
+      if (!res.data) {
         throw new Error("No stream body");
       }
 
-      const reader = res.body.getReader();
+      const reader = res.data.getReader();
       const decoder = new TextDecoder("utf-8");
 
       let botResponse = "";
@@ -110,7 +112,6 @@ export default function ChatbotWidget() {
               <MessageOutlined /> Chat với Sevend
             </span>
             <button onClick={() => setIsOpen(false)}>✖</button>
-
           </div>
 
           <div className="chat-body">
@@ -128,7 +129,6 @@ export default function ChatbotWidget() {
                         className="markdown"
                         dangerouslySetInnerHTML={{ __html: marked.parse(c.text) }}
                       />
-
                     )
                 ) : (
                   c.text

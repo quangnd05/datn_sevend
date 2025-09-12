@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../config/axios";
 import { Link } from "react-router-dom";
 
 type Transaction = {
@@ -40,7 +40,7 @@ const Wallet: React.FC = () => {
         setError("Bạn chưa đăng nhập");
         return;
       }
-      const res = await axios.get("http://localhost:3000/api/wallet", {
+      const res = await API.get("/api/wallet", {
         headers: { Authorization: `Bearer ${token}` },
       });
       setBalance(res.data.wallet);
@@ -59,7 +59,7 @@ const Wallet: React.FC = () => {
         setLoadingHistory(false);
         return;
       }
-      const res = await axios.get("http://localhost:3000/api/wallet/history", {
+      const res = await API.get("/api/wallet/history", {
         headers: { Authorization: `Bearer ${token}` },
       });
       const filtered = res.data.history.filter(

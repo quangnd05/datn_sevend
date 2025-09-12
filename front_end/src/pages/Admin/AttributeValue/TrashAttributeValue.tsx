@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../../config/axios";
 import { RotateCcw, Trash2, AlertTriangle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -63,7 +63,7 @@ const TrashAttributeValue = () => {
 
   const fetchTrashedValues = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/attribute-value/trash");
+      const res = await API.get("/attribute-value/trash");
       setTrashedValues(res.data.data);
       setSelectedIds([]);
     } catch (error: unknown) {
@@ -81,7 +81,7 @@ const TrashAttributeValue = () => {
     const confirmed = await confirmToast("Bạn có chắc chắn muốn khôi phục giá trị này?");
     if (!confirmed) return;
     try {
-      await axios.patch(`http://localhost:3000/attribute-value/restore/${id}`);
+      await API.patch(`/attribute-value/restore/${id}`);
       toast.success("Khôi phục giá trị thành công", { duration: 2000 });
       fetchTrashedValues();
     } catch (error: unknown) {
@@ -93,7 +93,7 @@ const TrashAttributeValue = () => {
     const confirmed = await confirmToast("Bạn có chắc chắn muốn xóa vĩnh viễn giá trị này?");
     if (!confirmed) return;
     try {
-      await axios.delete(`http://localhost:3000/attribute-value/hard/${id}`);
+      await API.delete(`/attribute-value/hard/${id}`);
       toast.success("Xóa vĩnh viễn giá trị thành công", { duration: 2000 });
       fetchTrashedValues();
     } catch (error: unknown) {
@@ -108,7 +108,7 @@ const TrashAttributeValue = () => {
     );
     if (!confirmed) return;
     try {
-      await axios.patch("http://localhost:3000/attribute-value/restore-many", {
+      await API.patch("/attribute-value/restore-many", {
         ids: selectedIds,
       });
       toast.success("Khôi phục các giá trị thành công", { duration: 2000 });
@@ -125,7 +125,7 @@ const TrashAttributeValue = () => {
     );
     if (!confirmed) return;
     try {
-      await axios.delete("http://localhost:3000/attribute-value/hard-delete-many", {
+      await API.delete("/attribute-value/hard-delete-many", {
         data: { ids: selectedIds },
       });
       toast.success("Xóa vĩnh viễn các giá trị thành công", { duration: 2000 });

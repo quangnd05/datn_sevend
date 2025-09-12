@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../../config/axios";
 import { Link } from "react-router-dom";
 import { Edit, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
@@ -58,7 +58,7 @@ const CategoryManager = () => {
 
   async function getCategoryList() {
     try {
-      const res = await axios.get("http://localhost:3000/categories");
+      const res = await API.get("/categories");
       setCategories(res.data.data);
       toast.success("Tải danh sách danh mục thành công!", { duration: 2000 });
     } catch (error: unknown) {
@@ -79,7 +79,7 @@ const CategoryManager = () => {
     if (!confirmed) return;
 
     try {
-      await axios.patch(`http://localhost:3000/categories/${category._id}`, {
+      await API.patch(`/categories/${category._id}`, {
         status: newStatus,
       });
       toast.success(`Đã ${newStatus === "activated" ? "kích hoạt" : "tạm khóa"} danh mục ${category.name}!`, {

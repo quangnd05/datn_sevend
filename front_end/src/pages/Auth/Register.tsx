@@ -1,6 +1,7 @@
 import { EyeOff, Eye } from 'lucide-react';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import API from '../../config/axios';
 
 const Register = () => {
   const navigate = useNavigate();
@@ -58,22 +59,19 @@ const Register = () => {
         avatarUrl = await uploadImageToCloudinary(avatarFile);
       }
 
-      const res = await fetch('http://localhost:3000/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username,
-          email,
-          phone,
-          password,
-          address,
-          avatar: avatarUrl,
-        }),
+      // Thay fetch bằng API.post
+      const res = await API.post('/register', {
+        username,
+        email,
+        phone,
+        password,
+        address,
+        avatar: avatarUrl,
       });
 
-      const data = await res.json();
+      const data = res.data; // Axios tự động parse JSON
 
-      if (!res.ok) {
+      if (res.status !== 200) {
         setMessage(data.message || 'Đăng ký thất bại');
       } else {
         setMessage('Đăng ký thành công!');
@@ -194,7 +192,6 @@ const Register = () => {
             {loading ? 'Đang xử lý...' : 'ĐĂNG KÝ'}
           </button>
         </form>
-
 
         <div className="flex items-center my-6">
           <hr className="flex-grow border-gray-300" />

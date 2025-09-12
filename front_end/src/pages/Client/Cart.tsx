@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Plus, Minus, X } from "lucide-react";
 import { toast } from "sonner";
-import axios from "axios";
+import API from "../../config/axios";
 
 interface Variant {
   _id: string;
@@ -60,7 +60,7 @@ const Cart = () => {
 
   const syncCartAfterLogin = async (userId: string) => {
     try {
-      const res = await axios.get(`http://localhost:3000/cart/user/${userId}`);
+      const res = await API.get(`/cart/user/${userId}`);
       const serverCart = res.data.cart;
 
       localStorage.setItem("cart", JSON.stringify(serverCart));
@@ -159,7 +159,7 @@ const Cart = () => {
           ? targetItem.variantId._id
           : targetItem.variantId;
 
-      await axios.put("http://localhost:3000/cart", {
+      await API.put("/cart", {
         userId: (user as UserInfoType)._id,
         variantId,
         quantity: newQuantity,
@@ -187,7 +187,7 @@ const Cart = () => {
       setSelectedItems((prev) => prev.filter((itemId) => itemId !== id));
 
       if (user?._id && target.variantId) {
-        await axios.delete("http://localhost:3000/cart", {
+        await API.delete("/cart", {
           data: {
             userId: user._id,
             variantId: target.variantId,

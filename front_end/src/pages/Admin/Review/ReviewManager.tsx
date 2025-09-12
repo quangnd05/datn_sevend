@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import axios from 'axios';
+import API from "../../../config/axios";
 import { toast } from 'sonner';
 import { AlertTriangle } from 'lucide-react';
 
@@ -87,7 +87,7 @@ const ReviewManager = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/products');
+        const res = await API.get('/products');
         setProducts(res.data.data);
         toast.success("Tải danh sách sản phẩm thành công!", { duration: 2000 });
       } catch (err: unknown) {
@@ -107,7 +107,7 @@ const ReviewManager = () => {
     const fetchUsers = async () => {
       if (users.length > 0 || mode !== 'user') return;
       try {
-        const res = await axios.get('http://localhost:3000/users');
+        const res = await API.get('/users');
         setUsers(res.data || []);
         toast.success("Tải danh sách người dùng thành công!", { duration: 2000 });
       } catch (err: unknown) {
@@ -129,7 +129,7 @@ const ReviewManager = () => {
       setExpandedRowKeys((prev) => [...prev, productId]);
       if (!reviewsMap[productId]) {
         try {
-          const res = await axios.get(`http://localhost:3000/comments/product/${productId}`);
+          const res = await API.get(`/comments/product/${productId}`);
           setReviewsMap((prev) => ({ ...prev, [productId]: res.data }));
           toast.success("Tải đánh giá sản phẩm thành công!", { duration: 2000 });
         } catch (err: unknown) {
@@ -151,7 +151,7 @@ const ReviewManager = () => {
       setExpandedUserRowKeys((prev) => [...prev, userId]);
       if (!userReviewsMap[userId]) {
         try {
-          const res = await axios.get(`http://localhost:3000/comments/user/${userId}`);
+          const res = await API.get(`/comments/user/${userId}`);
           setUserReviewsMap((prev) => ({ ...prev, [userId]: res.data }));
           toast.success("Tải đánh giá người dùng thành công!", { duration: 2000 });
         } catch (err: unknown) {
@@ -172,7 +172,7 @@ const ReviewManager = () => {
     if (!confirmed) return;
 
     try {
-      const res = await axios.put(`http://localhost:3000/comments/${reviewId}/hide`);
+      const res = await API.put(`/comments/${reviewId}/hide`);
       const updatedHidden = res.data.hidden;
       setReviewsMap((prev) => {
         const updated = prev[productId]?.map((r) =>
@@ -197,7 +197,7 @@ const ReviewManager = () => {
     if (!confirmed) return;
 
     try {
-      const res = await axios.put(`http://localhost:3000/comments/${reviewId}/hide`);
+      const res = await API.put(`/comments/${reviewId}/hide`);
       const updatedHidden = res.data.hidden;
       setUserReviewsMap((prev) => {
         const updated = prev[userId]?.map((r) =>
@@ -219,9 +219,9 @@ const ReviewManager = () => {
   const getImageUrl = (image?: string) => {
     if (!image) return "/no-image.png";
     if (image.startsWith("http")) return image;
-    if (image.startsWith("/uploads")) return `http://localhost:3000${image}`;
-    if (image.startsWith("uploads")) return `http://localhost:3000/${image}`;
-    return `http://localhost:3000/uploads/${image}`;
+    if (image.startsWith("/uploads")) return `https://sevend-8kz7.onrender.com${image}`;
+    if (image.startsWith("uploads")) return `https://sevend-8kz7.onrender.com/${image}`;
+    return `https://sevend-8kz7.onrender.com/uploads/${image}`;
   };
 
   // Filter products by name

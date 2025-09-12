@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
+import API from "../../../config/axios";
 import { toast } from "sonner";
 
 type FormData = {
@@ -45,7 +45,7 @@ const EditVoucher = () => {
   useEffect(() => {
     const fetchVoucher = async () => {
       try {
-        const res = await axios.get(`http://localhost:3000/voucher/${id}`);
+        const res = await API.get(`/voucher/${id}`);
         const {
           _id,
           createdAt,
@@ -85,7 +85,7 @@ const EditVoucher = () => {
         data.maxDiscountValue = null;
       }
 
-      await axios.put(`http://localhost:3000/voucher/${id}`, data);
+      await API.put(`/voucher/${id}`, data);
       toast.success("Cập nhật voucher thành công!", { duration: 2000 });
       navigate("/admin/vouchers");
     } catch (error: any) {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
+import API from "../../../config/axios";
 
 type Voucher = {
   _id: string;
@@ -26,7 +26,7 @@ const DetailVoucher = () => {
   useEffect(() => {
     const fetchVoucher = async () => {
       try {
-        const res = await axios.get(`http://localhost:3000/voucher/${id}`);
+        const res = await API.get(`/voucher/${id}`);
         setVoucher(res.data.data);
       } catch (error) {
         alert("Không tìm thấy voucher");

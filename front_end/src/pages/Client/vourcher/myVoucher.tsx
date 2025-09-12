@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../../config/axios";
 import { Link } from "react-router-dom";
 
 const MyVoucher = () => {
@@ -13,8 +13,8 @@ const MyVoucher = () => {
   const fetchSavedVouchers = async () => {
     if (!userId) return;
     try {
-      const res = await axios.get(
-        `http://localhost:3000/voucher-user/saved/${userId}`
+      const res = await API.get(
+        `/voucher-user/saved/${userId}`
       );
       console.log("Dữ liệu mã đã lưu:", res.data); // 👈 THÊM DÒNG NÀY
       setSavedVouchers(res.data);

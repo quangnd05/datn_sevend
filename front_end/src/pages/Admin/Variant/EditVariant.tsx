@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import axios from "axios";
+import API from "../../../config/axios";
 import { useNavigate, useParams } from "react-router-dom";
 
 interface IVariantForm {
@@ -19,7 +19,7 @@ const EditVariant = () => {
   useEffect(() => {
     const fetchVariant = async () => {
       try {
-        const { data } = await axios.get(`http://localhost:3000/variants/${id}`);
+        const { data } = await API.get(`/variants/${id}`);
         setValue("volume", data.volume);
         setValue("price", data.price);
         setValue("stock_quantity", data.stock_quantity);
@@ -34,7 +34,7 @@ const EditVariant = () => {
 
   const onSubmit = async (data: IVariantForm) => {
     try {
-      await axios.put(`http://localhost:3000/variants/${id}`, data);
+      await API.put(`/variants/${id}`, data);
       alert("Cập nhật biến thể thành công");
       navigate(-1);
     } catch (error) {

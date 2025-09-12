@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle } from "lucide-react";
+import API from "../../../config/axios";
 
 interface User {
   _id: string;
@@ -60,10 +61,9 @@ const UserManager = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:3000/users")
-      .then((res) => res.json())
-      .then((data) => {
-        setUsers(data);
+    API.get("/users") // Thay fetch bằng API.get
+      .then((res) => {
+        setUsers(res.data);
         setLoading(false);
         toast.success("Tải danh sách khách hàng thành công!", { duration: 2000 });
       })
@@ -80,21 +80,17 @@ const UserManager = () => {
     if (!confirmed) return;
 
     try {
-      const res = await fetch(`http://localhost:3000/users/${userId}/status`, {
-        method: "PATCH",
-      });
+      const res = await API.patch(`/users/${userId}/status`); // Thay fetch bằng API.patch
 
-      const data = await res.json();
-
-      if (res.ok) {
+      if (res.status === 200) {
         setUsers((prevUsers) =>
           prevUsers.map((user) =>
-            user._id === userId ? { ...user, isActive: data.isActive } : user
+            user._id === userId ? { ...user, isActive: res.data.isActive } : user
           )
         );
         toast.success(`Đã ${action} tài khoản ${username} thành công!`, { duration: 2000 });
       } else {
-        toast.error(data.message || "Không thể cập nhật trạng thái", { duration: 2000 });
+        toast.error(res.data.message || "Không thể cập nhật trạng thái", { duration: 2000 });
       }
     } catch (error) {
       console.error("Lỗi khi cập nhật trạng thái:", error);

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import API from "../../../config/axios";
 import { useForm } from "react-hook-form";
 import AttributeSelector from "./AttributeSelector";
 import { Trash2, Upload, AlertTriangle } from "lucide-react";
@@ -121,9 +122,9 @@ const EditProduct = () => {
 
       // Fetch attributes, categories, brands
       const [attributeRes, categoryRes, brandRes] = await Promise.all([
-        axios.get("http://localhost:3000/attribute-value"),
-        axios.get("http://localhost:3000/categories"),
-        axios.get("http://localhost:3000/brands"),
+        API.get("/attribute-value"),
+        API.get("/categories"),
+        API.get("/brands"),
       ]);
 
       // Group attributes
@@ -163,7 +164,7 @@ const EditProduct = () => {
       console.log("Using attributes:", currentAttributes);
 
       // Fetch product info
-      const productRes = await axios.get(`http://localhost:3000/products/${productId}`);
+      const productRes = await API.get(`/products/${productId}`);
       const product = productRes.data.data;
 
       console.log("Product data:", product);
@@ -178,7 +179,7 @@ const EditProduct = () => {
 
       // Lấy tất cả variants
       try {
-        const variantRes = await axios.get(`http://localhost:3000/variant/product/${productId}`);
+        const variantRes = await API.get(`/variant/product/${productId}`);
         const existingVariants = variantRes.data.data;
 
         console.log("Variants data:", existingVariants);
@@ -400,7 +401,7 @@ const EditProduct = () => {
       };
 
       console.log("Updating product with data:", productData);
-      await axios.put(`http://localhost:3000/products/${productId}`, productData, {
+      await API.put(`/products/${productId}`, productData, {
         headers: {
           "Content-Type": "application/json",
         },
@@ -428,13 +429,13 @@ const EditProduct = () => {
 
         if (variant._id) {
           // Cập nhật biến thể cũ
-          await axios.put(`http://localhost:3000/variant/${variant._id}`, variantData, {
+          await API.put(`/variant/${variant._id}`, variantData, {
             headers: { "Content-Type": "application/json" },
           });
           console.log(`Updated variant ${i + 1}`);
         } else {
           // Thêm mới biến thể
-          await axios.post("http://localhost:3000/variant", variantData, {
+          await API.post("/variant", variantData, {
             headers: { "Content-Type": "application/json" },
           });
           console.log(`Created variant ${i + 1}`);
@@ -447,7 +448,7 @@ const EditProduct = () => {
 
       for (const variantId of deletedVariantIds) {
         try {
-          await axios.delete(`http://localhost:3000/variant/soft/${variantId}`);
+          await API.delete(`/variant/soft/${variantId}`);
           console.log(`Deleted variant ${variantId}`);
         } catch (deleteError: unknown) {
           console.error(`Error deleting variant ${variantId}:`, deleteError);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../../config/axios";
 import { Link } from "react-router-dom";
 
 type Voucher = {
@@ -28,7 +28,7 @@ const Voucher = () => {
 
   const fetchVouchers = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/voucher/public"); // sửa dòng này
+      const res = await API.get("/voucher/public"); // sửa dòng này
       setVouchers(res.data.data);
     } catch (error) {
       console.error("Lỗi khi lấy mã giảm giá", error);
@@ -38,8 +38,8 @@ const Voucher = () => {
   const fetchSavedCodes = async () => {
     if (!userId) return;
     try {
-      const res = await axios.get(
-        `http://localhost:3000/voucher-user/saved/${userId}`
+      const res = await API.get(
+        `/voucher-user/saved/${userId}`
       );
       const saved = res.data.map((item: any) => item.code);
       setSavedCodes(saved);
@@ -71,7 +71,7 @@ const Voucher = () => {
     try {
       setSavingCode(code);
 
-      await axios.post("http://localhost:3000/voucher-user/save", {
+      await API.post("/voucher-user/save", {
         userId,
         voucherCode: code,
       });

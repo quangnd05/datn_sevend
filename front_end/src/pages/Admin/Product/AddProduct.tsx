@@ -7,6 +7,7 @@ import type { AttributeValue, GroupedAttribute, ProductInput, VariantErrors, Var
 import { validateVariantField, validateAllVariants } from "./validate";
 import { areAttributesEqual } from "../../../utils/compareAttributes";
 import { useNavigate } from "react-router-dom";
+import API from "../../../config/axios";
 import { toast } from "sonner";
 
 const AddProduct = () => {
@@ -50,7 +51,7 @@ const AddProduct = () => {
   useEffect(() => {
     const fetchAttributes = async () => {
       try {
-        const res = await axios.get("http://localhost:3000/attribute-value");
+        const res = await API.get("/attribute-value");
         const values: AttributeValue[] = res.data.data;
         const grouped: { [key: string]: GroupedAttribute } = {};
         values.forEach((val) => {
@@ -74,8 +75,8 @@ const AddProduct = () => {
     const fetchMeta = async () => {
       try {
         const [catRes, brandRes] = await Promise.all([
-          axios.get("http://localhost:3000/categories"),
-          axios.get("http://localhost:3000/brands"),
+          API.get("/categories"),
+          API.get("/brands"),
         ]);
         setCategories(catRes.data.data);
         setBrands(brandRes.data.data);
@@ -224,7 +225,7 @@ const AddProduct = () => {
 
       console.log("Creating product with data:", productData);
 
-      const productRes = await axios.post("http://localhost:3000/products", productData, {
+      const productRes = await API.post("/products", productData, {
         headers: {
           "Content-Type": "application/json",
         },
@@ -256,7 +257,7 @@ const AddProduct = () => {
         console.log(`Creating variant ${i + 1}:`, variantData);
 
         try {
-          await axios.post("http://localhost:3000/variant", variantData, {
+          await API.post("/variant", variantData, {
             headers: {
               "Content-Type": "application/json",
             },

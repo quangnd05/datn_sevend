@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { type Province, type District, type Ward } from "sub-vn";
 import AddressSelector from "../../components/AddressSelector";
-import axios from "axios";
+import API from "../../config/axios";
 import { getProvinces, getDistrictsByProvinceCode, getWardsByDistrictCode } from "sub-vn";
 
 interface CartItem {
@@ -221,10 +221,10 @@ const Checkout = () => {
 
     try {
       // Trước tiên xóa những voucher hết hạn
-      await axios.delete(`http://localhost:3000/voucher-user/remove-expired/${userInfo._id}`);
+      await API.delete(`/voucher-user/remove-expired/${userInfo._id}`);
 
       // Sau đó lấy danh sách voucher còn hiệu lực
-      const res = await axios.get(`http://localhost:3000/voucher-user/saved/${userInfo._id}`);
+      const res = await API.get(`/voucher-user/saved/${userInfo._id}`);
       setUserVouchers(res.data);
     } catch (error) {
       console.error("Lỗi khi lấy mã giảm giá của user:", error);
@@ -235,7 +235,7 @@ const Checkout = () => {
   // Function để xóa sản phẩm khỏi cart server một cách an toàn
   const removeFromServerCart = async (userId: string, variantId: string, itemName: string) => {
     try {
-      await axios.delete("http://localhost:3000/cart", {
+      await API.delete("/cart", {
         data: {
           userId,
           variantId,
@@ -297,7 +297,7 @@ const Checkout = () => {
           variantId: item.variantId,
         })),
         totalAmount: total,
-        paymentMethod, // ví, vnpay hoặc cod...
+        paymentMethod,
         voucherCode: selectedVoucher ? selectedVoucher.code : undefined,
         discount: discount,
       };
@@ -306,40 +306,34 @@ const Checkout = () => {
         // Lưu payload tạm để tạo đơn sau khi thanh toán thành công
         localStorage.setItem("pendingOrderPayload", JSON.stringify(orderPayload));
         localStorage.setItem("lastOrderedItems", JSON.stringify(cartItems));
-        // Lấy URL thanh toán VNPay (không kèm orderId)
-        const paymentRes = await fetch(`http://localhost:3000/payment/create_payment?amount=${total}`);
-        const paymentData = await paymentRes.json();
+        // Lấy URL thanh toán VNPay
+        const paymentRes = await API.get(`/payment/create_payment?amount=${total}`);
+        const paymentData = paymentRes.data;
         window.location.href = paymentData.paymentUrl;
         return;
       }
 
       // Các phương thức khác sẽ tạo đơn trước
-      const response = await fetch("http://localhost:3000/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(orderPayload),
-      });
+      const response = await API.post("/orders", orderPayload);
 
-      if (!response.ok) {
-        const errorData = await response.json();
+      if (response.status !== 200) {
+        const errorData = response.data;
         console.error("Lỗi từ server khi tạo đơn:", errorData);
         alert(errorData.message || JSON.stringify(errorData) || "Tạo đơn hàng thất bại");
         setIsLoading(false);
         return;
       }
 
-      const orderResult = await response.json();
+      const orderResult = response.data;
       const orderId = orderResult.orderId;
 
       if (paymentMethod === "wallet") {
-        await fetch(`http://localhost:3000/orders/${orderId}/pay`, {
-          method: "PUT",
+        await API.put(`/orders/${orderId}/pay`, null, {
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${userInfo.token}`,
           },
         });
-        // Thanh toán ví đã được xử lý trên backend rồi, chỉ cần xoá giỏ hàng và chuyển trang
+        // Thanh toán ví đã được xử lý trên backend rồi, chỉ cần xóa giỏ hàng và chuyển trang
         const cart = JSON.parse(localStorage.getItem("cart") || "[]");
         const updatedCart = cart.filter(
           (cartItem: any) => !cartItems.some((ordered) => ordered.id === cartItem.id)
@@ -381,8 +375,6 @@ const Checkout = () => {
       setIsLoading(false);
     }
   };
-
-
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -457,7 +449,6 @@ const Checkout = () => {
                       >
                         Thay đổi
                       </button>
-
                     </div>
                   </div>
                 )}
@@ -492,7 +483,6 @@ const Checkout = () => {
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                           Tỉnh/Thành phố, Quận/Huyện, Phường/Xã <span className="text-red-500">*</span>
                         </label>
-
                         <AddressSelector value={address} onChange={setAddress} />
                       </div>
                       <div className="md:col-span-2">
@@ -624,7 +614,6 @@ const Checkout = () => {
                   >
                     Bỏ chọn
                   </button>
-
                 ) : (
                   <button
                     className="px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 text-xs font-medium"
@@ -637,7 +626,6 @@ const Checkout = () => {
                   </button>
                 )}
               </div>
-
             </div>
 
             <div className="p-6 space-y-4">
@@ -649,7 +637,6 @@ const Checkout = () => {
                   </Link>
                 </div>
               ) : (
-
                 <>
                   {cartItems.map((item) => (
                     <div key={item.id} className="flex items-center space-x-4">
@@ -671,7 +658,6 @@ const Checkout = () => {
                       </div>
                     </div>
                   ))}
-
 
                   <div className="border-t border-gray-200 pt-4 space-y-2">
                     <div className="flex justify-between text-sm items-center">

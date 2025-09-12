@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { toast } from "sonner";
+import API from "../../../config/axios";
 
 interface FormData {
   name: string;
@@ -36,7 +37,7 @@ const AddBrand = () => {
 
       const imageUrl = cloudRes.data.secure_url;
 
-      await axios.post("http://localhost:3000/brands", {
+      await API.post("/brands", {
         name: data.name,
         image: imageUrl,
       });

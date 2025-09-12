@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import axios from "axios"
+import API from "../../../config/axios";
 import { useParams } from "react-router-dom"
 import type { AttributeValue, GroupedAttribute } from "../../../types/Product"
 
@@ -26,10 +26,10 @@ const DetailProduct = () => {
     const fetchProductDetails = async () => {
         try {
             setLoading(true)
-            const productRes = await axios.get(`http://localhost:3000/products/${productId}`)
+            const productRes = await API.get(`/products/${productId}`)
             setProduct(productRes.data.data)
 
-            const variantRes = await axios.get(`http://localhost:3000/variant/product/${productId}`)
+            const variantRes = await API.get(`/variant/product/${productId}`)
             const fetchedVariants = variantRes.data.data.map((variant: any) => ({
                 _id: variant._id,
                 price: variant.price,
@@ -42,7 +42,7 @@ const DetailProduct = () => {
             }))
             setVariants(fetchedVariants)
 
-            const attrRes = await axios.get("http://localhost:3000/attribute-value")
+            const attrRes = await API.get("/attribute-value")
             const values: AttributeValue[] = attrRes.data.data
 
             const grouped: { [key: string]: GroupedAttribute } = {}

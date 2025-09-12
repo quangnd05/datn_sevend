@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, Link } from "react-router-dom";
+import API from "../../config/axios";
 
 interface Brand {
   _id: string;
@@ -29,8 +30,8 @@ const SearchResults = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch("http://localhost:3000/products");
-        const data = await res.json();
+        const res = await API.get("/products"); // Thay fetch bằng API.get
+        const data = res.data; // axios tự động parse JSON
         if (Array.isArray(data.data)) {
           setProducts(data.data);
         } else {

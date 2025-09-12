@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../../config/axios";
 
 const VariantManager = () => {
   const [variants, setVariants] = useState<any[]>([]);
@@ -10,7 +10,7 @@ const VariantManager = () => {
   useEffect(() => {
     const fetchVariants = async () => {
       try {
-        const res = await axios.get("http://localhost:3000/variant");
+        const res = await API.get("/variant");
         setVariants(res.data.data || []);
       } catch (error) {
         if (error instanceof Error) {

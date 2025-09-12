@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import API from "../../../config/axios";
 import { RotateCw, Trash2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -57,7 +57,7 @@ const TrashBrand = () => {
 
   const fetchTrashedBrands = async () => {
     try {
-      const { data } = await axios.get("http://localhost:3000/brands/trash");
+      const { data } = await API.get("/brands/trash");
       setBrands(data.data);
       setSelectedIds([]);
     } catch (error: unknown) {
@@ -81,7 +81,7 @@ const TrashBrand = () => {
     if (!confirmed) return;
 
     try {
-      await axios.patch(`http://localhost:3000/brands/restore/${id}`);
+      await API.patch(`/brands/restore/${id}`);
       toast.success("Khôi phục thương hiệu thành công!", { duration: 2000 });
       await fetchTrashedBrands();
     } catch (error: unknown) {
@@ -101,7 +101,7 @@ const TrashBrand = () => {
     if (!confirmed) return;
 
     try {
-      await axios.patch("http://localhost:3000/brands/restore-many", {
+      await API.patch("/brands/restore-many", {
         ids: selectedIds,
       });
       toast.success("Khôi phục các thương hiệu thành công!", { duration: 2000 });
@@ -121,7 +121,7 @@ const TrashBrand = () => {
     if (!confirmed) return;
 
     try {
-      await axios.delete(`http://localhost:3000/brands/hard/${id}`);
+      await API.delete(`/brands/hard/${id}`);
       toast.success("Đã xoá vĩnh viễn thương hiệu!", { duration: 2000 });
       await fetchTrashedBrands();
     } catch (error: unknown) {
@@ -141,7 +141,7 @@ const TrashBrand = () => {
     if (!confirmed) return;
 
     try {
-      await axios.delete("http://localhost:3000/brands/hard-delete-many", {
+      await API.delete("/brands/hard-delete-many", {
         data: { ids: selectedIds },
       });
       toast.success("Đã xoá vĩnh viễn các thương hiệu!", { duration: 2000 });

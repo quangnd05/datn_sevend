@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Edit, Trash, Plus, AlertTriangle } from "lucide-react";
-import axios from "axios";
+import API from "../../../config/axios";
 import { toast } from "sonner";
 
 interface Brand {
@@ -60,7 +60,7 @@ const BrandManager = () => {
 
   const getBrandList = async () => {
     try {
-      const { data } = await axios.get("http://localhost:3000/brands");
+      const { data } = await API.get("/brands");
       setBrands(data.data);
       setSelectedIds([]);
     } catch (error: unknown) {
@@ -92,7 +92,7 @@ const BrandManager = () => {
     if (!confirmed) return;
 
     try {
-      await axios.delete(`http://localhost:3000/brands/soft/${id}`);
+      await API.delete(`/brands/soft/${id}`);
       toast.success("Đã chuyển thương hiệu vào thùng rác", { duration: 2000 });
       getBrandList();
     } catch (error: unknown) {
@@ -121,7 +121,7 @@ const BrandManager = () => {
     if (!confirmed) return;
 
     try {
-      await axios.delete("http://localhost:3000/brands/soft-delete-many", {
+      await API.delete("/brands/soft-delete-many", {
         data: { ids: selectedIds },
       });
       toast.success("Đã chuyển các thương hiệu vào thùng rác", { duration: 2000 });

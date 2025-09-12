@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { EyeOff, Eye } from 'lucide-react';
+import API from '../../config/axios';
 
 const Login = () => {
-  
   const navigate = useNavigate();
 
   const [phone, setPhone] = useState('');
@@ -33,15 +33,12 @@ const Login = () => {
     }
 
     try {
-      const res = await fetch('http://localhost:3000/login', {  
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, password }),
-      });
+      // Thay fetch bằng API.post
+      const res = await API.post('/login', { phone, password });
 
-      const data = await res.json();
+      const data = res.data; // Axios tự động parse JSON
 
-      if (!res.ok) {
+      if (res.status !== 200) {
         setMessage(data.message || 'Đăng nhập thất bại!');
       } else {
         setMessage('Đăng nhập thành công!');

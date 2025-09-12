@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Edit, Trash, Plus, Eye, AlertTriangle } from "lucide-react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import API from "../../../config/axios";
 import { toast } from "sonner";
 
 // Custom confirm
@@ -82,7 +82,7 @@ const ProductManager = () => {
 
   const fetchProducts = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/products");
+      const res = await API.get("/products");
       setProducts(res.data.data);
       setSelectedIds([]);
       setCurrentPage(1);
@@ -94,7 +94,7 @@ const ProductManager = () => {
 
   const fetchCategories = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/categories");
+      const res = await API.get("/categories");
       setCategories(res.data.data);
     } catch (error: unknown) {
       console.error("Lỗi lấy danh mục:", error);
@@ -104,7 +104,7 @@ const ProductManager = () => {
 
   const fetchBrands = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/brands");
+      const res = await API.get("/brands");
       setBrands(res.data.data);
     } catch (error: unknown) {
       console.error("Lỗi lấy thương hiệu:", error);
@@ -119,7 +119,7 @@ const ProductManager = () => {
     }
 
     toast.promise(
-      axios.delete(`http://localhost:3000/products/soft/${id}`),
+      API.delete(`/products/soft/${id}`),
       {
         loading: "Đang xóa sản phẩm...",
         success: () => {
@@ -150,7 +150,7 @@ const ProductManager = () => {
     }
 
     toast.promise(
-      axios.delete("http://localhost:3000/products/soft-delete-many", {
+      API.delete("/products/soft-delete-many", {
         data: { ids: selectedIds },
       }),
       {

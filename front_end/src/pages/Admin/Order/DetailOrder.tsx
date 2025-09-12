@@ -4,6 +4,8 @@ import { getOrderById, updateOrder } from "../../../services/Order";
 import type { Order } from "../../../types/Order";
 import OrderProgressBar from "../../../components/OrderProgressBar";
 import { getOrderStatusBadgeClass, getPaymentStatusBadgeClass } from "../../../utils/statusStyles";
+import API from "../../../config/axios";
+
 
 interface OrderItem {
   _id: string;
@@ -47,10 +49,9 @@ const DetailOrder = () => {
   const [showReturnModal, setShowReturnModal] = useState(false);
   const [returnAction, setReturnAction] = useState<'approve' | 'reject'>('approve');
 
-  const API_URL = 'http://localhost:3000';
   const resolveImageUrl = (url?: string) => {
     if (!url) return '';
-    return url.startsWith('http') ? url : `${API_URL}${url}`;
+    return url.startsWith('http') ? url : `${API}${url}`;
   };
 
   useEffect(() => {

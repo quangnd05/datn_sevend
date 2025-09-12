@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import API from "../../../config/axios";
 import { toast } from "sonner";
 
 interface Brand {
@@ -31,7 +32,7 @@ const EditBrand = () => {
   async function getBrandDetail(id: string) {
     try {
       setLoading(true);
-      const res = await axios.get(`http://localhost:3000/brands/${id}`);
+      const res = await API.get(`/brands/${id}`);
       const brand = res.data.data;
       reset(brand);
       setOldImage(brand.image);
@@ -68,7 +69,7 @@ const EditBrand = () => {
       }
 
       // Gửi dữ liệu cập nhật
-      await axios.put(`http://localhost:3000/brands/${id}`, {
+      await API.put(`/brands/${id}`, {
         name: data.name,
         image: imageUrl,
       });

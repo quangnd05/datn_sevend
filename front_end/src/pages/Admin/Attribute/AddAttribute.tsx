@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import axios from "axios";
+import API from "../../../config/axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -27,7 +27,7 @@ const AddAttribute = () => {
 
   const onSubmit = async (data: FormData) => {
     try {
-      await axios.post("http://localhost:3000/attribute", data);
+      await API.post("/attribute", data);
       toast.success("Thêm thuộc tính thành công!", { duration: 2000 });
       reset();
     } catch (error: unknown) {

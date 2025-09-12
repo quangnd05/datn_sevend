@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import API from "../../../config/axios";
 
 type FormData = {
   name: string;
@@ -31,7 +31,7 @@ const EditAttribute = () => {
   // Lấy dữ liệu thuộc tính hiện tại
   const fetchAttribute = async () => {
     try {
-      const res = await axios.get(`http://localhost:3000/attribute/${id}`);
+      const res = await API.get(`/attribute/${id}`);
       const { name, attributeCode, description } = res.data.data;
       reset({ name, attributeCode, description });
     } catch (error: unknown) {
@@ -48,7 +48,7 @@ const EditAttribute = () => {
   // Gửi dữ liệu cập nhật
   const onSubmit = async (data: FormData) => {
     try {
-      await axios.put(`http://localhost:3000/attribute/${id}`, data);
+      await API.put(`/attribute/${id}`, data);
       toast.success("Cập nhật thuộc tính thành công!", { duration: 2000 });
       navigate("/admin/attributes");
     } catch (error: unknown) {

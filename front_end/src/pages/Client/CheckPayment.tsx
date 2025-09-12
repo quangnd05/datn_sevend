@@ -1,5 +1,5 @@
 import { Button, Result } from "antd";
-import axios from "axios";
+import API from "../../config/axios";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -15,8 +15,8 @@ function CheckPayment() {
   useEffect(() => {
     (async () => {
       try {
-        const { data } = await axios.get(
-          `http://localhost:3000/payment/check_payment?${searchParams.toString()}`
+        const { data } = await API.get(
+          `/payment/check_payment?${searchParams.toString()}`
         );
 
         if (data.data.vnp_ResponseCode == "00") {
@@ -38,7 +38,7 @@ function CheckPayment() {
             try {
               const pending = JSON.parse(pendingRaw);
               // Gắn cờ isPaid để backend đánh dấu đã thanh toán
-              const createRes = await axios.post("http://localhost:3000/orders", {
+              const createRes = await API.post("/orders", {
                 ...pending,
                 paymentMethod: 'vnpay',
                 isPaid: true,
@@ -60,7 +60,7 @@ function CheckPayment() {
                   for (const item of lastOrdered) {
                     if (item.variantId) {
                       try {
-                        await axios.delete("http://localhost:3000/cart", {
+                        await API.delete("/cart", {
                           data: { userId: user._id, variantId: item.variantId },
                         });
                       } catch (_) {}

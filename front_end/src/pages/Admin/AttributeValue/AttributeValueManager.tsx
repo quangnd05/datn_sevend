@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Edit, Trash, Plus, AlertTriangle } from "lucide-react";
-import axios from "axios";
+import API from "../../../config/axios";
 import { toast } from "sonner";
 
 type Attribute = {
@@ -76,7 +76,7 @@ const AttributeValueManager = () => {
 
   const fetchAttributes = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/attribute"); // API lấy tất cả thuộc tính
+      const res = await API.get("/attribute"); // API lấy tất cả thuộc tính
       setAttributes(res.data.data);
     } catch (error: unknown) {
       console.error("Lỗi khi lấy danh sách thuộc tính:", error);
@@ -86,7 +86,7 @@ const AttributeValueManager = () => {
 
   const fetchAttributeValues = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/attribute-value");
+      const res = await API.get("/attribute-value");
       setAttributeValues(res.data.data);
     } catch (error: unknown) {
       console.error("Lỗi khi lấy danh sách giá trị thuộc tính:", error);
@@ -99,7 +99,7 @@ const AttributeValueManager = () => {
     if (!confirmed) return;
 
     try {
-      await axios.delete(`http://localhost:3000/attribute-value/soft/${id}`);
+      await API.delete(`/attribute-value/soft/${id}`);
       toast.success("Đã chuyển giá trị vào thùng rác", { duration: 2000 });
       fetchAttributeValues();
     } catch (error: unknown) {

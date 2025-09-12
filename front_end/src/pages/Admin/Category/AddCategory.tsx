@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import axios from "axios";
+import API from "../../../config/axios";
 import { useNavigate } from "react-router-dom";
 
 interface CategoryForm {
@@ -23,7 +23,7 @@ const AddCategory = () => {
   const onSubmit = async (data: CategoryForm) => {
     console.log("📦 Dữ liệu gửi lên:", data);
     try {
-      await axios.post("http://localhost:3000/categories", data);
+      await API.post("/categories", data);
       alert("Thêm danh mục thành công");
       navigate("/admin/categories");
     } catch (error) {

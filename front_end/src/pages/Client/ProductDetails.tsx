@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
+import API from "../../config/axios";
 import { ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import moment from "moment";
+import { BASE_URL } from "../../config/axios";
 
 interface ProductDetailType {
   priceDefault: number | undefined;
@@ -125,7 +126,7 @@ const ProductDetails = () => {
 
   const fetchProduct = async () => {
     try {
-      const res = await axios.get(`http://localhost:3000/products/${id}`);
+      const res = await API.get(`/products/${id}`);
       const productData = res.data.data;
 
       setProduct(productData);
@@ -144,8 +145,8 @@ const ProductDetails = () => {
 
   const fetchVariants = async (productId: string) => {
     try {
-      const res = await axios.get(
-        `http://localhost:3000/variant/product/${productId}`
+      const res = await API.get(
+        `/variant/product/${productId}`
       );
       const variantList: VariantType[] = res.data.data;
       setVariants(variantList);
@@ -190,7 +191,7 @@ const ProductDetails = () => {
     currentId: string
   ) => {
     try {
-      const res = await axios.get("http://localhost:3000/products", {
+      const res = await API.get("/products", {
         params: { categoryId },
       });
 
@@ -201,8 +202,8 @@ const ProductDetails = () => {
       const enriched = await Promise.all(
         related.map(async (prod: any) => {
           try {
-            const variantRes = await axios.get(
-              `http://localhost:3000/variant/product/${prod._id}`
+            const variantRes = await API.get(
+              `/variant/product/${prod._id}`
             );
             return {
               ...prod,
@@ -223,7 +224,7 @@ const ProductDetails = () => {
 
   const fetchAttributes = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/attribute");
+      const res = await API.get("/attribute");
       setAttributes(res.data.data);
     } catch (err) {
       console.error("Lỗi khi lấy attribute:", err);
@@ -232,7 +233,7 @@ const ProductDetails = () => {
 
   const fetchAttributeValues = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/attribute-value");
+      const res = await API.get("/attribute-value");
       setAttributeValues(res.data.data);
     } catch (err) {
       console.error("Lỗi khi lấy attribute values:", err);
@@ -342,7 +343,7 @@ const ProductDetails = () => {
     if (!product?._id) return;
     const fetchComments = async () => {
       try {
-        const res = await axios.get(`http://localhost:3000/comments/product/${product._id}`);
+        const res = await API.get(`/comments/product/${product._id}`);
         console.log("Dữ liệu comment từ backend:", res.data);
         const filtered = Array.isArray(res.data)
         ? res.data.filter((c: CommentType) => !c.hidden)
@@ -396,7 +397,7 @@ const ProductDetails = () => {
   user: UserType
 ) => {
   try {
-    const res = await axios.post("http://localhost:3000/cart", {
+    const res = await API.post("/cart", {
       userId: user._id,
       variantId: selectedVariant._id,
       productId: product._id,
@@ -875,8 +876,8 @@ console.log("productId detail:", productId);
                   <div className="flex gap-2 flex-wrap mt-2">
                     {comment.image?.map((img, idx) => {
                       const imageUrl = img.startsWith("/uploads/")
-                        ? `http://localhost:3000${img}`
-                        : `http://localhost:3000/uploads/${img}`;
+                        ? `${BASE_URL}${img}`
+                        : `${BASE_URL}/uploads/${img}`;
                       return (
                     <a
                       key={idx}

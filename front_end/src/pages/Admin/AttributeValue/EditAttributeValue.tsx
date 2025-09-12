@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import axios from "axios";
+import API from "../../../config/axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -34,8 +34,8 @@ const EditAttributeValue = () => {
     const fetchData = async () => {
       try {
         const [attrRes, valueRes] = await Promise.all([
-          axios.get("http://localhost:3000/attribute"),
-          axios.get(`http://localhost:3000/attribute-value/${id}`),
+          API.get("/attribute"),
+          API.get(`/attribute-value/${id}`),
         ]);
         setAttributes(attrRes.data.data);
 
@@ -57,7 +57,7 @@ const EditAttributeValue = () => {
 
   const onSubmit = async (data: FormData) => {
     try {
-      await axios.put(`http://localhost:3000/attribute-value/${id}`, data);
+      await API.put(`/attribute-value/${id}`, data);
       toast.success("Cập nhật giá trị thành công!", { duration: 2000 });
       navigate("/admin/attribute-values");
     } catch (error: unknown) {

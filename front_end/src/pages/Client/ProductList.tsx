@@ -1,4 +1,4 @@
-import axios from "axios";
+import API from "../../config/axios";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -37,7 +37,7 @@ const ProductList = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get("http://localhost:3000/products");
+        const res = await API.get("/products");
         setProducts(res.data.data);
       } catch (error) {
         console.error("Lỗi khi lấy sản phẩm:", error);
@@ -46,7 +46,7 @@ const ProductList = () => {
 
     const fetchBrands = async () => {
       try {
-        const res = await axios.get("http://localhost:3000/brands");
+        const res = await API.get("/brands");
         setBrands(res.data.data);
       } catch (error) {
         console.error("Lỗi khi lấy thương hiệu:", error);

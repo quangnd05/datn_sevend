@@ -3,6 +3,7 @@ import { io, Socket } from 'socket.io-client';
 import { getOrderStatusBadgeClass, getPaymentStatusBadgeClass } from '../../utils/statusStyles';
 import { Link } from 'react-router-dom';
 import { getOrdersByUserWithItems, updateOrder } from '../../services/Order';
+import { BASE_URL } from '../../config/axios';
 
 interface OrderItem {
   _id: string;
@@ -97,7 +98,7 @@ const OrderList = () => {
     fetchOrders();
     didMountRef.current = true;
 
-    const socket = io('http://localhost:3000', { transports: ['websocket', 'polling'] });
+    const socket = io(BASE_URL, { transports: ['websocket', 'polling'] });
     socket.on('connect_error', (err) => {
       console.error('socket connect_error:', (err && (err as any).message) || err);
     });

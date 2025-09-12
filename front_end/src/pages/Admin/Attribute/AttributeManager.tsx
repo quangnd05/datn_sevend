@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Edit, Trash, Plus, AlertTriangle } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
+import API from "../../../config/axios";
 
 type Attribute = {
   _id: string;
@@ -55,7 +56,7 @@ const AttributeManager = () => {
 
   const fetchAttributes = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/attribute");
+      const res = await API.get("/attribute");
       setAttributes(res.data.data);
     } catch (error: unknown) {
       console.error("Lỗi khi lấy danh sách thuộc tính:", error);

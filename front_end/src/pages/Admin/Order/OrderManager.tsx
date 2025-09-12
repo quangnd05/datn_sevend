@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { getAllOrders, updateOrder } from "../../../services/Order";
 import type { Order } from "../../../types/Order";
+import API from "../../../config/axios";
 
 interface OrderWithUser extends Omit<Order, 'userId'> {
   userId: {
@@ -11,10 +12,9 @@ interface OrderWithUser extends Omit<Order, 'userId'> {
   };
 }
 
-const API_URL = 'http://localhost:3000';
 const resolveImageUrl = (url?: string) => {
   if (!url) return '';
-  return url.startsWith('http') ? url : `${API_URL}${url}`;
+  return url.startsWith('http') ? url : `${API}${url}`;
 };
 
 const getStatusBadge = (status: string) => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import API from "../../../config/axios";
 
 interface Faq {
   _id: string;
@@ -21,15 +22,11 @@ const EditFaq: React.FC = () => {
   useEffect(() => {
     if (!id) return;
     setLoading(true);
-    fetch(`http://localhost:3000/api/faqs/${id}`)
+    API.get(`/api/faqs/${id}`)
       .then((res) => {
-        if (!res.ok) throw new Error("Không tìm thấy câu hỏi");
-        return res.json();
-      })
-      .then((data) => {
-        setFaq(data);
-        setQuestion(data.question);
-        setAnswer(data.answer);
+        setFaq(res.data);
+        setQuestion(res.data.question);
+        setAnswer(res.data.answer);
       })
       .catch(() => setError("Không tìm thấy câu hỏi hoặc lỗi tải dữ liệu"))
       .finally(() => setLoading(false));
@@ -48,24 +45,16 @@ const EditFaq: React.FC = () => {
 
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:3000/api/faqs/${id}`, {
-        method: "PUT",
+      await API.put(`/api/faqs/${id}`, { question, answer }, {
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token || ""}`,
         },
-        body: JSON.stringify({ question, answer }),
       });
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Lỗi khi cập nhật câu hỏi");
-      }
 
       alert("Cập nhật câu hỏi thành công!");
       navigate('/admin/faqs');
     } catch (err: any) {
-      setError(err.message);
+      setError(err.response?.data?.message || "Lỗi khi cập nhật câu hỏi");
     } finally {
       setLoading(false);
     }

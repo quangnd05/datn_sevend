@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import API from "../../config/axios";
 
 const ClientHeader = () => {
   const [keyword, setKeyword] = useState("");
@@ -37,19 +38,19 @@ const ClientHeader = () => {
   }, []);
 
   useEffect(() => {
-  const checkUserStatus = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
+    const checkUserStatus = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) return;
 
-    try {
-      const response = await fetch("http://localhost:3000/users/me", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
+      try {
+        const response = await API.get("/users/me", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
 
-        const data = await response.json();
+        const data = response.data;
         if (data?.message?.includes("bị khóa")) {
           alert("Tài khoản của bạn đã bị khóa. Bạn sẽ được đăng xuất.");
 
@@ -63,18 +64,17 @@ const ClientHeader = () => {
 
           navigate("/login");
         }
-      
-    } catch (err) {
-      console.error("Lỗi kiểm tra trạng thái người dùng:", err);
-    }
-  };
+      } catch (err) {
+        console.error("Lỗi kiểm tra trạng thái người dùng:", err);
+      }
+    };
 
-  checkUserStatus(); 
+    checkUserStatus();
 
-  const intervalId = setInterval(checkUserStatus, 30000); 
+    const intervalId = setInterval(checkUserStatus, 30000);
 
-  return () => clearInterval(intervalId); 
-}, [navigate]);
+    return () => clearInterval(intervalId);
+  }, [navigate]);
 
   useEffect(() => {
     const updateCart = () => {

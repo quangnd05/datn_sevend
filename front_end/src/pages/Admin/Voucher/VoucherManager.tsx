@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Edit, Trash, Plus, Eye, AlertTriangle } from "lucide-react";
-import axios from "axios";
+import API from "../../../config/axios";
 import { toast } from "sonner";
 
 type Voucher = {
@@ -61,7 +61,7 @@ const VoucherManager = () => {
 
   const fetchVouchers = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/voucher");
+      const res = await API.get("/voucher");
       setVouchers(res.data.data);
       setSelectedIds([]);
       toast.success("Tải danh sách voucher thành công!", { duration: 2000 });
@@ -89,7 +89,7 @@ const VoucherManager = () => {
     const confirmed = await confirmToast("Bạn có chắc muốn xóa voucher này?");
     if (!confirmed) return;
     try {
-      await axios.delete(`http://localhost:3000/voucher/soft/${id}`);
+      await API.delete(`/voucher/soft/${id}`);
       toast.success("Đã chuyển voucher vào thùng rác!", { duration: 2000 });
       fetchVouchers();
     } catch (error: unknown) {
@@ -106,7 +106,7 @@ const VoucherManager = () => {
     const confirmed = await confirmToast(`Bạn có chắc muốn xóa ${selectedIds.length} voucher đã chọn?`);
     if (!confirmed) return;
     try {
-      await axios.delete("http://localhost:3000/voucher/soft-delete-many", {
+      await API.delete("/voucher/soft-delete-many", {
         data: { ids: selectedIds },
       });
       toast.success(`Đã chuyển ${selectedIds.length} voucher vào thùng rác!`, { duration: 2000 });

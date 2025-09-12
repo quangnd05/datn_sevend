@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import axios from "axios";
+import API from "../../../config/axios";
 
 type FormData = {
   code: string;
@@ -48,7 +48,7 @@ const AddVoucher = () => {
         data.maxDiscountValue = null;
       }
 
-      await axios.post("http://localhost:3000/voucher", data);
+      await API.post("/voucher", data);
       alert("Thêm voucher thành công!");
       reset();
     } catch (error: any) {

@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import axios from "axios";
+import API from "../../../config/axios";
 import { useNavigate } from "react-router-dom";
 
 interface IVariantForm {
@@ -16,7 +16,7 @@ const AddVariant = () => {
 
   const onSubmit = async (data: IVariantForm) => {
     try {
-      await axios.post("http://localhost:3000/variants", data);
+      await API.post("/variants", data);
       alert("Thêm biến thể thành công");
       navigate(-1);
     } catch (error) {

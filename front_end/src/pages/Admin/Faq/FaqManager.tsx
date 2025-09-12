@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import API from "../../../config/axios";
 import { Edit, Plus, Trash } from "lucide-react";
 
 interface Faq {
@@ -20,7 +20,7 @@ const FaqManager: React.FC = () => {
         setLoading(true);
         setError("");
         try {
-            const res = await axios.get("http://localhost:3000/api/faqs");
+            const res = await API.get("/api/faqs");
             setFaqs(res.data.faqs);
         } catch (err) {
             setError("Lỗi khi tải danh sách FAQ");
@@ -40,7 +40,7 @@ const FaqManager: React.FC = () => {
         setMessage("");
         try {
             const token = localStorage.getItem("token");
-            await axios.delete(`http://localhost:3000/api/faqs/${id}`, {
+            await API.delete(`/api/faqs/${id}`, {
                 headers: {
                     Authorization: `Bearer ${token || ""}`,
                 },

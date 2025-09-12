@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../../config/axios";
 import { Link } from "react-router-dom";
 import { RotateCcw, Trash2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
@@ -60,7 +60,7 @@ const TrashAttribute = () => {
 
   const fetchTrashedAttributes = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/attribute/trash");
+      const res = await API.get("/attribute/trash");
       setTrashedAttributes(res.data.data);
       setSelectedIds([]);
     } catch (error: unknown) {
@@ -78,7 +78,7 @@ const TrashAttribute = () => {
     const confirmed = await confirmToast("Bạn có chắc chắn muốn khôi phục thuộc tính này?");
     if (!confirmed) return;
     try {
-      await axios.patch(`http://localhost:3000/attribute/restore/${id}`);
+      await API.patch(`/attribute/restore/${id}`);
       toast.success("Khôi phục thuộc tính thành công", { duration: 2000 });
       fetchTrashedAttributes();
     } catch (error: unknown) {
@@ -90,7 +90,7 @@ const TrashAttribute = () => {
     const confirmed = await confirmToast("Bạn có chắc chắn muốn xóa vĩnh viễn thuộc tính này?");
     if (!confirmed) return;
     try {
-      await axios.delete(`http://localhost:3000/attribute/hard/${id}`);
+      await API.delete(`/attribute/hard/${id}`);
       toast.success("Xóa vĩnh viễn thuộc tính thành công", { duration: 2000 });
       fetchTrashedAttributes();
     } catch (error: unknown) {
@@ -103,7 +103,7 @@ const TrashAttribute = () => {
     const confirmed = await confirmToast("Bạn có chắc chắn muốn khôi phục các thuộc tính đã chọn?");
     if (!confirmed) return;
     try {
-      await axios.patch("http://localhost:3000/attribute/restore-many", {
+      await API.patch("/attribute/restore-many", {
         ids: selectedIds,
       });
       toast.success("Khôi phục các thuộc tính thành công", { duration: 2000 });
@@ -118,7 +118,7 @@ const TrashAttribute = () => {
     const confirmed = await confirmToast("Xóa vĩnh viễn các thuộc tính đã chọn?");
     if (!confirmed) return;
     try {
-      await axios.delete("http://localhost:3000/attribute/hard-delete-many", {
+      await API.delete("/attribute/hard-delete-many", {
         data: { ids: selectedIds },
       });
       toast.success("Xóa vĩnh viễn các thuộc tính thành công", { duration: 2000 });

@@ -23,7 +23,7 @@ const EditCategory = () => {
   useEffect(() => {
     async function fetchCategory() {
       try {
-        const res = await axios.get(`http://localhost:3000/categories/${id}`);
+        const res = await axios.get(`/categories/${id}`);
         reset(res.data.data);
         toast.success("Tải chi tiết danh mục thành công!", { duration: 2000 });
       } catch (error: unknown) {
@@ -42,7 +42,7 @@ const EditCategory = () => {
 
   const onSubmit = async (data: CategoryForm) => {
     try {
-      await axios.patch(`http://localhost:3000/categories/${id}`, data);
+      await axios.patch(`/categories/${id}`, data);
       toast.success("Cập nhật danh mục thành công!", { duration: 2000 });
       navigate("/admin/categories");
     } catch (error: unknown) {

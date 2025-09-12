@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { RotateCcw, Trash2, AlertTriangle } from "lucide-react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import API from "../../../config/axios";
 import { toast } from "sonner";
 
 // Custom confirm
@@ -70,7 +70,7 @@ const TrashProduct = () => {
 
   const fetchTrashedProducts = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/products/trash");
+      const res = await API.get(":3000/products/trash");
       setTrashedProducts(res.data.data);
       setSelectedIds([]);
     } catch (error: unknown) {
@@ -84,7 +84,7 @@ const TrashProduct = () => {
     if (!confirmed) return;
 
     toast.promise(
-      axios.patch(`http://localhost:3000/products/restore/${id}`),
+      API.patch(`/products/restore/${id}`),
       {
         loading: "Đang khôi phục sản phẩm...",
         success: () => {
@@ -105,7 +105,7 @@ const TrashProduct = () => {
     if (!confirmed) return;
 
     toast.promise(
-      axios.delete(`http://localhost:3000/products/hard/${id}`),
+      API.delete(`/products/hard/${id}`),
       {
         loading: "Đang xóa vĩnh viễn sản phẩm...",
         success: () => {
@@ -134,7 +134,7 @@ const TrashProduct = () => {
     if (!confirmed) return;
 
     toast.promise(
-      axios.patch("http://localhost:3000/products/restore-many", {
+      API.patch("/products/restore-many", {
         ids: selectedIds,
       }),
       {
@@ -159,7 +159,7 @@ const TrashProduct = () => {
     if (!confirmed) return;
 
     toast.promise(
-      axios.delete("http://localhost:3000/products/hard-delete-many", {
+      API.delete("/products/hard-delete-many", {
         data: { ids: selectedIds },
       }),
       {

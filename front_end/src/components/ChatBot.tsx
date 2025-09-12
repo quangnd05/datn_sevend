@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../config/axios";
 import { Link } from "react-router-dom";
 
 type Faq = {
@@ -15,7 +15,7 @@ const FaqList: React.FC = () => {
   useEffect(() => {
     const fetchFaqs = async () => {
       try {
-        const res = await axios.get("http://localhost:3000/api/faqs");
+        const res = await API.get("/api/faqs");
         setFaqs(res.data.faqs);
       } catch (err) {
         setFaqs([]);

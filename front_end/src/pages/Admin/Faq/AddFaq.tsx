@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import API from "../../../config/axios";
 
 const AddFaq = () => {
   const [question, setQuestion] = useState("");
@@ -21,8 +21,8 @@ const AddFaq = () => {
       setLoading(true);
       const token = localStorage.getItem("token");
      
-      await axios.post(
-        "http://localhost:3000/api/faqs",
+      await API.post(
+        "/api/faqs",
         { question, answer },
         {
           headers: { Authorization: `Bearer ${token}` },

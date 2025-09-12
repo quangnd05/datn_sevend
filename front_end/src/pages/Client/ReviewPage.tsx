@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
-import axios from "axios";
 import { FaStar } from "react-icons/fa";
 import moment from "moment";
+import { BASE_URL } from "../../config/axios";
+import API from "../../config/axios";
 
 interface Comment {
   _id: string;
@@ -27,8 +28,8 @@ const ReviewPage = () => {
 
   const fetchComments = async () => {
     try {
-      const res = await axios.get(
-        `http://localhost:3000/comments/product/${productId}`
+      const res = await API.get(
+        `/comments/product/${productId}`
       );
       setComments(res.data);
     } catch (err) {
@@ -81,7 +82,7 @@ const ReviewPage = () => {
         formData.append("image", file);
       });
 
-      await axios.post("http://localhost:3000/comments", formData, {
+      await API.post("/comments", formData, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "multipart/form-data",
@@ -265,8 +266,8 @@ const ReviewPage = () => {
                     <div className="flex gap-2 flex-wrap mt-2">
                       {images.map((img, idx) => {
                         const imageUrl = img.startsWith("/uploads/")
-                          ? `http://localhost:3000${img}`
-                          : `http://localhost:3000/uploads/${img}`;
+                          ? `${BASE_URL}${img}`
+                          : `${BASE_URL}/uploads/${img}`;
                         return (
                           <a
                             key={idx}
