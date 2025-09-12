@@ -1,17 +1,20 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import API from "../../config/axios";
+import { Menu, X } from "lucide-react";
 
 const ClientHeader = () => {
   const [keyword, setKeyword] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartItemTypes, setCartItemTypes] = useState(0);
   const [avatarUrl, setAvatarUrl] = useState<string>("");
 
   const navigate = useNavigate();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Kiểm tra token + load avatar từ localStorage
   useEffect(() => {
     const token = localStorage.getItem("token");
     setIsLoggedIn(!!token);
@@ -37,6 +40,7 @@ const ClientHeader = () => {
     return () => window.removeEventListener("loginChanged", handleLoginChange);
   }, []);
 
+  // Gọi API kiểm tra trạng thái user
   useEffect(() => {
     const checkUserStatus = async () => {
       const token = localStorage.getItem("token");
@@ -70,12 +74,11 @@ const ClientHeader = () => {
     };
 
     checkUserStatus();
-
     const intervalId = setInterval(checkUserStatus, 30000);
-
     return () => clearInterval(intervalId);
   }, [navigate]);
 
+  // Theo dõi giỏ hàng
   useEffect(() => {
     const updateCart = () => {
       const cart = JSON.parse(localStorage.getItem("cart") || "[]");
@@ -83,7 +86,6 @@ const ClientHeader = () => {
     };
 
     updateCart();
-
     window.addEventListener("cartChanged", updateCart);
 
     const handleStorage = (e: StorageEvent) => {
@@ -93,26 +95,21 @@ const ClientHeader = () => {
     };
     window.addEventListener("storage", handleStorage);
 
-    const interval = setInterval(updateCart);
-
     return () => {
       window.removeEventListener("cartChanged", updateCart);
       window.removeEventListener("storage", handleStorage);
-      clearInterval(interval);
     };
   }, []);
 
+  // Click outside để đóng dropdown user
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsMenuOpen(false);
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsUserMenuOpen(false);
       }
     };
 
-    if (isMenuOpen) {
+    if (isUserMenuOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     } else {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -121,7 +118,7 @@ const ClientHeader = () => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isMenuOpen]);
+  }, [isUserMenuOpen]);
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -139,7 +136,7 @@ const ClientHeader = () => {
       localStorage.removeItem("cart");
 
       setIsLoggedIn(false);
-      setIsMenuOpen(false);
+      setIsUserMenuOpen(false);
 
       window.dispatchEvent(new Event("loginChanged"));
       window.dispatchEvent(new Event("cartChanged"));
@@ -149,13 +146,15 @@ const ClientHeader = () => {
   };
 
   return (
-    <header className="w-full h-[60px] bg-[#fdfdfd] shadow-md">
-      <div className="max-w-[1280px] mx-auto px-6 h-full flex items-center justify-between">
+    <header className="w-full bg-[#fdfdfd] shadow-md">
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 h-[60px] flex items-center justify-between">
+        {/* Logo */}
         <Link to="/">
           <img src="/img/logo.png" alt="Logo" className="h-6 object-contain" />
         </Link>
 
-        <nav className="flex items-center space-x-10 text-sm font-bold uppercase">
+        {/* Desktop Menu */}
+        <nav className="hidden md:flex items-center space-x-8 text-sm font-bold uppercase">
           <Link to="/products" className="hover:text-gray-700">Bộ sưu tập</Link>
           <Link to="/newlist" className="hover:text-gray-700">Bài viết</Link>
           <Link to="/products" className="hover:text-gray-700">Thương hiệu</Link>
@@ -163,68 +162,45 @@ const ClientHeader = () => {
           <Link to="/faqs" className="hover:text-gray-700">FAQ</Link>
         </nav>
 
-        <div className="flex items-center space-x-6 text-xl text-black">
-          <form onSubmit={handleSearch} className="relative">
+        {/* Icons + Search */}
+        <div className="flex items-center space-x-4">
+          {/* Search (desktop) */}
+          <form onSubmit={handleSearch} className="relative hidden sm:block">
             <input
               type="text"
               placeholder="Tìm kiếm"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              className="border border-gray-300 rounded-full px-4 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-black"
+              className="border border-gray-300 rounded-full px-4 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-black w-40 md:w-60"
             />
             <button type="submit">
               <i className="fas fa-search absolute right-3 top-1 text-base text-gray-600"></i>
             </button>
           </form>
 
-          <div className="h-5 border-l border-gray-300" />
-
+          {/* User / Login */}
           {isLoggedIn ? (
             <div className="relative">
               <img
                 src={avatarUrl || "https://i.pravatar.cc/40"}
                 alt="avatar"
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                 className="w-8 h-8 rounded-full border-2 border-gray-300 cursor-pointer object-cover"
               />
-              {isMenuOpen && (
+              {isUserMenuOpen && (
                 <div
                   ref={dropdownRef}
                   className="absolute right-0 mt-2 w-40 bg-white border rounded shadow-lg z-50"
                 >
-                  <Link
-                    to="/profile"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center px-4 py-2 text-sm hover:bg-gray-100"
-                  >
-                    <i className="fas fa-user w-4 h-4 mr-2 mt-1" /> Tài khoản
-                  </Link>
-                  <Link
-                    to="/wallet"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center px-4 py-2 text-sm hover:bg-gray-100"
-                  >
-                    <i className="fas fa-wallet w-4 h-4 mr-2 mt-1" /> Ví của tôi
-                  </Link>
-                  <Link
-                    to="/orders"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center px-4 py-2 text-sm hover:bg-gray-100"
-                  >
-                    <i className="fas fa-box w-4 h-4 mr-2 mt-1" /> Đơn hàng
-                  </Link>
-                  <Link
-                    to="/myvoucher"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center px-4 py-2 text-sm hover:bg-gray-100"
-                  >
-                    <i className="fas fa-tags w-4 h-4 mr-2 mt-1" /> Mã của tôi
-                  </Link>
+                  <Link to="/profile" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">Tài khoản</Link>
+                  <Link to="/wallet" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">Ví của tôi</Link>
+                  <Link to="/orders" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">Đơn hàng</Link>
+                  <Link to="/myvoucher" className="flex items-center px-4 py-2 text-sm hover:bg-gray-100">Mã của tôi</Link>
                   <button
                     onClick={handleLogout}
                     className="flex items-center px-4 py-2 w-full text-sm hover:bg-gray-100"
                   >
-                    <i className="fas fa-sign-out-alt w-4 h-4 mr-2 mt-1" /> Đăng xuất
+                    Đăng xuất
                   </button>
                 </div>
               )}
@@ -235,18 +211,50 @@ const ClientHeader = () => {
             </Link>
           )}
 
-          <div className="h-5 border-l border-gray-300" />
-
+          {/* Cart */}
           <Link to="/cart" className="relative hover:text-gray-600">
             <i className="fas fa-cart-shopping text-lg"></i>
             {cartItemTypes > 0 && (
-              <span className="absolute -top-1 -right-4 bg-[#5f518e] text-white text-xs w-4 h-4 flex items-center justify-center rounded-full">
+              <span className="absolute -top-1 -right-3 bg-[#5f518e] text-white text-xs w-4 h-4 flex items-center justify-center rounded-full">
                 {cartItemTypes}
               </span>
             )}
           </Link>
+
+          {/* Mobile Menu Icon */}
+          <button
+            className="md:hidden"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Menu */}
+      {isMobileMenuOpen && (
+        <nav className="md:hidden bg-white border-t shadow-sm px-4 py-3 space-y-3 text-sm font-semibold">
+          {/* Search (mobile) */}
+          <form onSubmit={handleSearch} className="relative w-full">
+            <input
+              type="text"
+              placeholder="Tìm kiếm"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              className="border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black w-full"
+            />
+            <button type="submit">
+              <i className="fas fa-search absolute right-4 top-2.5 text-base text-gray-600"></i>
+            </button>
+          </form>
+
+          <Link to="/products" className="block">Bộ sưu tập</Link>
+          <Link to="/newlist" className="block">Bài viết</Link>
+          <Link to="/products" className="block">Thương hiệu</Link>
+          <Link to="/vouchers" className="block">Mã giảm giá</Link>
+          <Link to="/faqs" className="block">FAQ</Link>
+        </nav>
+      )}
     </header>
   );
 };
